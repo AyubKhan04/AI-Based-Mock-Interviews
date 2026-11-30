@@ -30,3 +30,6 @@ SMTP_USER = _env("SMTP_USER")
 SMTP_PASSWORD = _env("SMTP_PASSWORD")
 BREVO_API_KEY = _env("BREVO_API_KEY")
 MAIL_FROM = _env("MAIL_FROM") or SMTP_USER
+
+# Where feedback from the site is emailed (optional). It is always saved in the database too.
+FEEDBACK_EMAIL = _env("FEEDBACK_EMAIL")

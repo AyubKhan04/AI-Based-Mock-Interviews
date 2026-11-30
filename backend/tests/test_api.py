@@ -99,3 +99,38 @@ def test_summary_and_delete():
         assert c.delete(f"/interviews/{iid}", headers=h).json() == {"deleted": True}
         assert c.get(f"/interviews/{iid}", headers=h).status_code == 404
         assert all(i["id"] != iid for i in c.get("/interviews", headers=h).json())
+
+
+def test_feedback_and_delete_account():
+    with TestClient(app) as client:
+        r = client.post("/feedback", json={"message": "Great practice tool", "rating": 5, "page": "/practice"})
+        assert r.status_code == 200
+        assert client.post("/feedback", json={"message": "x"}).status_code == 422
+        tok = client.post("/auth/guest").json()["token"]
+        h = {"Authorization": f"Bearer {tok}"}
+        assert client.post("/feedback", json={"message": "From a guest"}, headers=h).status_code == 200
+        assert client.delete("/me", headers=h).json() == {"deleted": True}
+        assert client.get("/me", headers=h).status_code == 401
+
+
+def test_rate_limits_and_budgets(monkeypatch):
+    with TestClient(app) as client:
+        from app import limits
+        monkeypatch.setattr(limits, "ENABLED", True)
+        monkeypatch.setattr(limits, "RULES", [("POST", "/feedback", "", 2, 3600, "feedback messages")])
+        limits._hits.clear()
+        ok = {"message": "hello there"}
+        assert client.post("/feedback", json=ok).status_code == 200
+        assert client.post("/feedback", json=ok).status_code == 200
+        r = client.post("/feedback", json=ok)
+        assert r.status_code == 429 and "Too many feedback messages" in r.json()["detail"]
+        limits._hits.clear()
+
+        b = limits.Budget(per_day=3, per_minute=2, per_visitor_day=2)
+        token = limits.current_visitor.set("1.2.3.4")
+        assert b.take() and b.take() and not b.take()  # this visitor's share is used
+        limits.current_visitor.reset(token)
+        token = limits.current_visitor.set("5.6.7.8")
+        assert not b.take()  # per-minute cap of 2 reached overall
+        limits.current_visitor.reset(token)
+        assert client.get("/status").json()["ai"]["per_day"] > 0

@@ -33,8 +33,11 @@ export function Footer() {
   return (
     <footer className="mt-16 border-t border-slate-200">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-6 text-xs text-slate-500">
-        <span>© {new Date().getFullYear()} Mock Interview Coach · Practice only, not affiliated with any company.</span>
-        <span>Your camera is never recorded or uploaded.</span>
+        <span>© {new Date().getFullYear()} Mock Interview Coach · Free practice tool. Questions and feedback are AI-generated and can be wrong. Not affiliated with any company.</span>
+        <span className="flex items-center gap-4">
+          <span>Your camera is never recorded or uploaded.</span>
+          <Link to="/privacy" className="font-medium text-slate-600 hover:text-indigo-700 hover:underline">Privacy</Link>
+        </span>
       </div>
     </footer>
   )

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /interview/
+Disallow: /report/
+Disallow: /letter/
+
+Sitemap: https://ai-based-mock-interviews-murex.vercel.app/sitemap.xml

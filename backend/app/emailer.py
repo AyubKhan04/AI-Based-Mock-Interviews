@@ -7,6 +7,7 @@ import smtplib
 import urllib.request
 from email.message import EmailMessage
 
+from .limits import email_budget
 from .config import BREVO_API_KEY, MAIL_FROM, SMTP_HOST, SMTP_PASSWORD, SMTP_PORT, SMTP_USER
 
 log = logging.getLogger(__name__)
@@ -20,6 +21,9 @@ def send(to: str, subject: str, html: str, attachment: tuple[str, bytes] | list[
     files = attachment if isinstance(attachment, list) else ([attachment] if attachment else [])
     if not enabled():
         log.info("Email is off (no SMTP or Brevo settings). Would send %r to %s", subject, to)
+        return False
+    if not email_budget.take():  # stay inside the free daily sending limit
+        log.warning("Daily email limit reached, not sending %r to %s", subject, to)
         return False
     try:
         if BREVO_API_KEY:

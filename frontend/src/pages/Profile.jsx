@@ -79,7 +79,36 @@ export default function Profile() {
         <p className="text-xs text-slate-400">Each round is booked at the start of your window on the next preferred day.</p>
       </section>
       <div className="flex items-center gap-3"><button className="btn" onClick={save}>Save</button><span className="text-sm text-slate-500">{msg}</span></div>
+      <DeleteAccount />
     </div>
+  )
+}
+
+/** Permanently delete the account and everything saved with it. Asks for the word DELETE first. */
+function DeleteAccount() {
+  const { setUser } = useApp()
+  const nav = useNavigate()
+  const [open, setOpen] = useState(false)
+  const [word, setWord] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function remove() {
+    setBusy(true); setErr('')
+    try { await api('/me', { method: 'DELETE' }); token.set(null); setUser(null); nav('/') } catch (e) { setErr(e.message); setBusy(false) }
+  }
+  return (
+    <section className="card space-y-3 border-red-200/70">
+      <h2 className="font-semibold">Delete account</h2>
+      <p className="text-sm text-slate-500">Removes your account, sessions, reports, resume and badges for good. This cannot be undone. <a className="text-indigo-700 hover:underline" href="/privacy">Read the privacy summary</a>.</p>
+      {!open ? <button className="btn-ghost text-red-700" onClick={() => setOpen(true)}>Delete my account…</button> : (
+        <div className="flex flex-wrap items-center gap-2">
+          <input className="input max-w-56" placeholder="Type DELETE to confirm" value={word} onChange={(e) => setWord(e.target.value)} aria-label="Type DELETE to confirm" />
+          <button className="btn-ghost border-red-300 text-red-700 hover:bg-red-50" disabled={word !== 'DELETE' || busy} onClick={remove}>{busy ? 'Deleting…' : 'Delete everything'}</button>
+          <button className="btn-ghost" onClick={() => { setOpen(false); setWord('') }}>Cancel</button>
+        </div>
+      )}
+      {err && <p className="text-sm text-red-600">{err}</p>}
+    </section>
   )
 }
 
