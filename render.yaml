@@ -24,3 +24,5 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      - key: FEEDBACK_EMAIL  # optional: where Feedback-button messages are emailed
+        sync: false

@@ -305,3 +305,4 @@ header.sticky::after { content: ""; position: absolute; left: 0; right: 0; botto
 .dark .bg-white\/85 { background-color: rgb(21 18 42 / 0.85); }
 .dark .bg-slate-300 { background-color: #3b3360; }
 .dark .hover\:bg-slate-400:hover { background-color: #4c4378; }
+.dark .text-slate-300 { color: #4c4378; }

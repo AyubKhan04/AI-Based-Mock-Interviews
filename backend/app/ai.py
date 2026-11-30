@@ -7,6 +7,7 @@ import urllib.error
 import urllib.request
 
 from .config import GEMINI_API_KEY, GEMINI_MODEL
+from .limits import ai_budget
 
 log = logging.getLogger(__name__)
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -22,6 +23,9 @@ def enabled() -> bool:
 def _ask_json(prompt: str, temperature: float = 0.4) -> dict | list | None:
     global _cooldown_until
     if not enabled() or time.time() < _cooldown_until:
+        return None
+    if not ai_budget.take():  # daily or per-minute allowance used up: use the rule-based fallback
+        log.info("AI budget used up for now, using the fallback")
         return None
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],

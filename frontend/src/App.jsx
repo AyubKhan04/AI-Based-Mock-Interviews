@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api, token } from './api'
 import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
@@ -13,9 +13,11 @@ import Practice from './pages/Practice'
 import Profile from './pages/Profile'
 import Progress from './pages/Progress'
 import Report from './pages/Report'
+import Privacy from './pages/Privacy'
+import Feedback from './Feedback'
 import ThemeToggle from './Theme'
 import { Footer, Logo } from './ui'
-import { LogOut, Sparkles } from 'lucide-react'
+import { LogOut, RefreshCw, Sparkles } from 'lucide-react'
 
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
@@ -25,13 +27,31 @@ export default function App() {
   const [catalog, setCatalog] = useState(null)
   const [ready, setReady] = useState(false)
 
+  const [attempt, setAttempt] = useState(0)
+  useTitle()
+
   useEffect(() => {
-    api('/catalog').then(setCatalog).catch(() => setCatalog({ error: true }))
+    // The free server sleeps when nobody has visited for a while; the first call wakes it up.
+    // Retry a few times with a growing pause, so a slow wake-up never looks like a broken site.
+    let stop = false
+    const load = async (tries = 0) => {
+      try { const c = await api('/catalog'); if (!stop) setCatalog(c) } catch {
+        if (stop) return
+        if (tries < 4) setTimeout(() => load(tries + 1), 4000 * (tries + 1))
+        else setCatalog({ error: true })
+      }
+    }
+    setCatalog(null)
+    load()
+    return () => { stop = true }
+  }, [attempt])
+
+  useEffect(() => {
     if (!token.get()) return setReady(true)
     api('/me').then(setUser).catch(() => token.set(null)).finally(() => setReady(true))
   }, [])
 
-  if (!ready) return <Loading text="Waking up the server… free hosting can take up to a minute." />
+  if (!ready || (!catalog && token.get())) return <WakingUp />
   return (
     <Ctx.Provider value={{ user, setUser, catalog }}>
       {user ? <Header /> : <PublicHeader />}
@@ -41,7 +61,12 @@ export default function App() {
         </div>
       )}
       <main className="mx-auto max-w-5xl px-6 py-8">
-        {catalog?.error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-red-700">Cannot reach the server. Check VITE_API_URL, or wait a minute while it wakes up.</p>}
+        {catalog?.error && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            <span>The practice server is not answering right now. It may still be starting up.</span>
+            <button className="btn-ghost py-1.5" onClick={() => setAttempt((a) => a + 1)}><RefreshCw size={14} />Try again</button>
+          </div>
+        )}
         <Routes>
           <Route path="/login" element={<Auth />} />
           <Route path="/" element={user ? <Dashboard /> : <Landing />} />
@@ -54,11 +79,47 @@ export default function App() {
           <Route path="/progress" element={<Private><Progress /></Private>} />
           <Route path="/letter/:id" element={<Private><Letter /></Private>} />
           <Route path="/certificate/:code" element={<Certificate />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
       <Footer />
+      <Feedback />
     </Ctx.Provider>
+  )
+}
+
+const TITLES = { '/practice': 'Practice', '/mock': 'Mock interviews', '/perform': 'Perform interview', '/progress': 'Progress', '/profile': 'Profile',
+  '/login': 'Log in', '/privacy': 'Privacy', '/interview': 'Interview', '/report': 'Report', '/letter': 'Letter', '/certificate': 'Certificate' }
+/** Give each page its own browser-tab title. */
+function useTitle() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const t = TITLES['/' + pathname.split('/')[1]]
+    document.title = t ? `${t} · Mock Interview Coach` : 'Mock Interview Coach · Free AI mock interviews with feedback'
+  }, [pathname])
+}
+
+/** Shown while the free server wakes up after a quiet spell, so the wait feels expected. */
+function WakingUp() {
+  const [secs, setSecs] = useState(0)
+  useEffect(() => { const t = setInterval(() => setSecs((s) => s + 1), 1000); return () => clearInterval(t) }, [])
+  const tips = ['Tip: use the STAR method for behavioural answers (Situation, Task, Action, Result).', 'Tip: aim for 80 to 200 words per answer.',
+    'Tip: add your resume and the interviewer asks about your own projects.', 'Tip: finish with a one-line summary of your answer.']
+  return (
+    <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5 p-8 text-center">
+      <div className="relative h-16 w-16">
+        <span className="absolute inset-0 animate-ping rounded-2xl bg-brand opacity-30" />
+        <span className="relative flex h-16 w-16 animate-float items-center justify-center rounded-2xl bg-brand text-white shadow-lg"><Sparkles size={28} /></span>
+      </div>
+      <div>
+        <h1 className="text-xl font-bold">{secs < 4 ? 'Getting things ready…' : 'Waking up the practice server…'}</h1>
+        <p className="mt-1 max-w-md text-sm text-slate-500">
+          {secs < 4 ? 'Just a moment.' : `It sleeps when it's quiet, to keep this site free. This usually takes under a minute (${secs}s so far).`}
+        </p>
+      </div>
+      {secs >= 4 && <p className="max-w-md rounded-xl bg-white/70 px-4 py-2.5 text-sm text-slate-600 ring-1 ring-slate-200">{tips[Math.floor(secs / 8) % tips.length]}</p>}
+    </div>
   )
 }
 

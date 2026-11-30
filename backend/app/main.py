@@ -10,10 +10,10 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import achievements, ai, certificates, emailer, flow, notify, questions, report, scoring
-from .config import CRON_SECRET, FRONTEND_ORIGINS
+from . import achievements, ai, certificates, emailer, flow, limits, notify, questions, report, scoring
+from .config import CRON_SECRET, FEEDBACK_EMAIL, FRONTEND_ORIGINS
 from .db import Base, SessionLocal, add_missing_columns, engine, get_db
-from .models import Answer, Interview, Question, Round, User, UserField, now
+from .models import Answer, Feedback, Interview, Question, Round, User, UserField, now
 from .security import check_password, current_user, hash_password, make_token
 
 logging.basicConfig(level=logging.INFO)
@@ -36,6 +36,9 @@ app = FastAPI(title="AI Mock Interview Coach", version="0.2.0", lifespan=lifespa
 async def json_errors(request, call_next):
     """Turn unexpected errors into a JSON 500 *inside* the CORS layer, so the browser shows the
     real message instead of a bare "Failed to fetch"."""
+    if msg := limits.check(request):
+        return JSONResponse({"detail": msg}, status_code=429, headers={"Retry-After": "60"})
+    limits.current_visitor.set(limits.visitor(request))
     try:
         return await call_next(request)
     except Exception:
@@ -291,6 +294,12 @@ def next_question(db: Session, rnd: Round) -> None:
 @app.get("/")
 def health():
     return {"ok": True, "ai": ai.enabled(), "email": emailer.enabled()}
+
+
+@app.get("/status")
+def status():
+    """How much of today's free AI and email allowance is used. No personal data."""
+    return {"ai": {"enabled": ai.enabled(), **limits.ai_budget.status()}, "email": {"enabled": emailer.enabled(), **limits.email_budget.status()}}
 
 
 @app.get("/catalog")
@@ -714,6 +723,53 @@ def history(user: User = Depends(current_user), db: Session = Depends(get_db)):
              "created_at": iso(i.created_at)} for i in ivs]
 
 
+def remove_user(db: Session, u: User) -> None:
+    """Delete a user with their interviews, answers and resume-based questions."""
+    for iv in db.scalars(select(Interview).where(Interview.user_id == u.id)):
+        db.delete(iv)
+    db.flush()
+    db.execute(Question.__table__.delete().where(Question.company == f"user:{u.id}"))
+    db.delete(u)
+
+
+@app.delete("/me")
+def delete_account(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Delete the account and everything saved with it. Cannot be undone."""
+    remove_user(db, db.merge(user))
+    db.commit()
+    return {"deleted": True}
+
+
+class FeedbackIn(BaseModel):
+    message: str = Field(min_length=3, max_length=2000)
+    rating: int | None = Field(None, ge=1, le=5)
+    page: str = Field("", max_length=200)
+    email: EmailStr | None = None
+
+
+@app.post("/feedback")
+def feedback(body: FeedbackIn, bg: BackgroundTasks, authorization: str = Header(""), db: Session = Depends(get_db)):
+    """Anyone can send feedback, signed in or not. It is saved, and emailed to FEEDBACK_EMAIL when that is set."""
+    uid = None
+    if authorization.startswith("Bearer "):
+        try:
+            import jwt
+            from .config import JWT_SECRET
+            uid = int(jwt.decode(authorization[7:], JWT_SECRET, algorithms=["HS256"])["sub"])
+        except Exception:  # an expired or bad token still lets the feedback through, just without a user
+            uid = None
+    fb = Feedback(user_id=uid, message=body.message.strip(), rating=body.rating, page=body.page[:200], email=body.email)
+    db.add(fb)
+    db.commit()
+    if FEEDBACK_EMAIL:
+        from html import escape
+        stars = "★" * (body.rating or 0)
+        html = (f"<p><b>New feedback</b> {stars}</p><p>{escape(body.message)}</p>"
+                f"<p style='color:#64748b'>Page: {escape(body.page or '-')} · Reply to: {escape(body.email or 'not given')}</p>")
+        bg.add_task(emailer.send, FEEDBACK_EMAIL, "Mock Interview Coach feedback", html)
+    return {"ok": True}
+
+
 @app.post("/tasks/tick")
 def tick(x_cron_secret: str = Header(""), db: Session = Depends(get_db)):
     """Called every 30 minutes by .github/workflows/tick.yml: sends reminders and expires old interviews."""
@@ -733,10 +789,6 @@ def tick(x_cron_secret: str = Header(""), db: Session = Depends(get_db)):
                 sent += 1
     old = list(db.scalars(select(User).where(User.is_guest.is_(True), User.created_at < now() - timedelta(days=3))))
     for u in old:  # guests who never signed up: remove their data to stay inside the free database
-        for iv in db.scalars(select(Interview).where(Interview.user_id == u.id)):
-            db.delete(iv)
-        db.flush()
-        db.execute(Question.__table__.delete().where(Question.company == f"user:{u.id}"))
-        db.delete(u)
+        remove_user(db, u)
     db.commit()
     return {"reminders": sent, "expired": expired, "guests_removed": len(old)}

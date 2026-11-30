@@ -166,6 +166,15 @@ Perform Mock Interview sends a reminder an hour before each round, and Mock inte
 
 **Live demo:** https://ai-based-mock-interviews-murex.vercel.app
 
+### 8. Ready for the public (all still free)
+- **Keep warm:** `.github/workflows/keepwarm.yml` pings the backend every 10 minutes, so visitors rarely wait for Render to wake up. It uses the same `API_URL` secret as the reminders. If it does wake from sleep, the site shows a friendly "waking up" screen and retries on its own.
+- **Fair use of the free AI:** the server stays under Gemini's free limits (`AI_PER_DAY`, default 200, `AI_PER_MINUTE`, default 8) and gives each visitor at most `AI_PER_VISITOR_DAY` (default 40) AI calls a day. After that, answers are scored by the built-in rules and questions come from the open question bank, so practice never stops. Set these on Render to match your key's limits in Google AI Studio.
+- **Email cap:** at most `EMAIL_PER_DAY` (default 250) emails a day, under Brevo's free 300.
+- **Abuse protection:** per-visitor limits on sign-ups, log-ins, new sessions, answers, resume uploads and feedback. A visitor who goes over gets a polite "try again in a few minutes". `GET /status` shows today's AI and email use.
+- **Feedback:** the Feedback button on every page saves messages in the `feedback` table. Set `FEEDBACK_EMAIL` on Render to also get each one by email.
+- **Privacy:** `/privacy` explains in plain words what is saved, and users can delete their account from their profile.
+- **Search and sharing:** page titles, a description, Open Graph and Twitter tags with a share image (`frontend/public/og-image.png`), `robots.txt` and `sitemap.xml`. If you move to another domain, update the URLs in `frontend/index.html`, `robots.txt` and `sitemap.xml`.
+
 ## Honest notes
 
 - This project was built with help from an AI coding assistant (Claude). I designed the product, chose the scope, and reviewed, tested and deployed the code.
