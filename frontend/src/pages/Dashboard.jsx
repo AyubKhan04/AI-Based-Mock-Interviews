@@ -31,10 +31,10 @@ export default function Dashboard() {
         <Link to="/mock" className="btn-ghost">Mock interview</Link>
         <Link to="/practice" className="btn"><Play size={15} />Start practice</Link>
       </PageHeader>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat icon={CalendarCheck} label="Sessions completed" value={done.length} hint={items.length > done.length ? `${items.length - done.length} in progress` : 'All finished'} />
-        <Stat icon={Gauge} label="Average score" value={avg === '–' ? '–' : <>{avg}<span className="text-base font-medium text-slate-400">/10</span></>} hint="Across finished sessions" />
-        <Stat icon={Trophy} label="Best round" value={top ? <span className="capitalize">{top[0]}</span> : '–'} hint={top ? `Scored ${top[1]}/10 in practice` : 'Finish a practice round'} />
+      <div className="stagger grid gap-4 sm:grid-cols-3">
+        <Stat tone="ic-violet" icon={CalendarCheck} label="Sessions completed" value={done.length} hint={items.length > done.length ? `${items.length - done.length} in progress` : 'All finished'} />
+        <Stat tone="ic-pink" icon={Gauge} label="Average score" value={avg === '–' ? '–' : <>{avg}<span className="text-base font-medium text-slate-400">/10</span></>} hint="Across finished sessions" />
+        <Stat tone="ic-orange" icon={Trophy} label="Best round" value={top ? <span className="capitalize">{top[0]}</span> : '–'} hint={top ? `Scored ${top[1]}/10 in practice` : 'Finish a practice round'} />
       </div>
       {ach && <Achievements a={ach} resume={!!user.resume} />}
       <section className="card overflow-hidden p-0">
@@ -149,9 +149,9 @@ function ConfirmDelete({ item, onClose, onDeleted }) {
   )
 }
 
-const Stat = ({ icon: Icon, label, value, hint }) => (
-  <div className="card">
-    <div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-500">{label}</span><span className="icon-box h-8 w-8"><Icon size={16} /></span></div>
+const Stat = ({ icon: Icon, label, value, hint, tone }) => (
+  <div className="card card-hover">
+    <div className="flex items-center justify-between"><span className="text-sm font-medium text-slate-500">{label}</span><span className={`icon-box h-8 w-8 ${tone || ''}`}><Icon size={16} /></span></div>
     <div className="mt-2 font-display text-[28px] font-bold leading-none text-slate-900">{value}</div>
     <div className="mt-2 text-xs text-slate-500">{hint}</div>
   </div>
@@ -168,9 +168,9 @@ function Achievements({ a, resume }) {
   const { current, best, today_done: today } = a.streak
   const got = a.badges.filter((b) => b.earned).length
   return (
-    <section className="grid gap-4 md:grid-cols-[260px_1fr]">
-      <div className="card flex items-center gap-4">
-        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${current ? 'bg-orange-50 text-orange-500 ring-1 ring-orange-200' : 'bg-slate-100 text-slate-400'}`} aria-hidden="true"><Flame size={28} /></div>
+    <section className="stagger grid gap-4 md:grid-cols-[260px_1fr]">
+      <div className="card card-hover flex items-center gap-4">
+        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${current ? 'ic-orange text-white shadow-[0_10px_24px_-10px_rgb(234_88_12/0.7)] animate-float' : 'bg-slate-100 text-slate-400'}`} aria-hidden="true"><Flame size={28} /></div>
         <div>
           <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Daily streak</div>
           <div className="font-display text-2xl font-bold text-slate-900">{current} day{current === 1 ? '' : 's'}</div>
