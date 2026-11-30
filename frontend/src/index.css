@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
 /* ---------- Design system ----------
-   One accent (indigo), cool neutrals, Inter for text and Plus Jakarta Sans for headings.
+   A vivid violet accent with a violet -> pink -> orange brand gradient, cool neutrals,
+   Inter for text and Plus Jakarta Sans for headings. The "indigo" names are kept so every page
+   picks up the new colours without changes; the values are now violet.
    Every page uses these few classes, so the whole site stays consistent. */
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-indigo-50: #eef2ff;
-  --color-indigo-100: #e0e7ff;
-  --color-indigo-200: #c7d2fe;
-  --color-indigo-500: #5b5bf0;
-  --color-indigo-600: #4a3fe0;
-  --color-indigo-700: #3d32c2;
-  --color-indigo-800: #322a9c;
+  --color-indigo-50: #f5f3ff;
+  --color-indigo-100: #ede9fe;
+  --color-indigo-200: #ddd6fe;
+  --color-indigo-500: #8b5cf6;
+  --color-indigo-600: #7c3aed;
+  --color-indigo-700: #6d28d9;
+  --color-indigo-800: #5b21b6;
   --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.04);
   --shadow-lift: 0 10px 30px -12px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.05);
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-rise: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @layer base {
   html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
-  body { @apply bg-[#f6f7f9] font-sans text-slate-700; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+  body { @apply bg-[#fbfaff] font-sans text-slate-700; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
   h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; word-spacing: 0.06em; }
   h3 { letter-spacing: 0; }
   h1, h2 { @apply text-slate-900; }
@@ -46,13 +50,13 @@
    The html element gets class "dark" (saved choice, else the system setting). Instead of adding a dark: variant
    to every element, the colour utilities this app uses are remapped here, so every page follows automatically. */
 :root {
-  --chart-grid: #e2e8f0; --chart-label: #64748b; --chart-line: #4f46e5; --chart-dot-ring: #fff;
+  --chart-grid: #e2e8f0; --chart-label: #64748b; --chart-line: #7c3aed; --chart-dot-ring: #fff;
 }
 .dark {
   color-scheme: dark;
-  --chart-grid: #334155; --chart-label: #94a3b8; --chart-line: #818cf8; --chart-dot-ring: #0f172a;
+  --chart-grid: #334155; --chart-label: #94a3b8; --chart-line: #c084fc; --chart-dot-ring: #0f172a;
 }
-.dark body { background: #0a0f1c; color: #cbd5e1; }
+.dark body { background: #07060f; color: #cbd5e1; }
 .dark h1, .dark h2 { color: #f8fafc; }
 
 /* surfaces */
@@ -115,7 +119,7 @@
 @media print { .dark body, .dark .bg-white, .dark .card { background: #fff !important; color: #1e293b !important; } }
 
 /* redesign additions */
-.dark header.sticky { background-color: rgb(10 15 28 / 0.8); border-color: #1e293b; }
+.dark header.sticky { background-color: rgb(7 6 15 / 0.72); border-color: rgb(255 255 255 / 0.06); }
 .dark footer, .dark .border-slate-200 { border-color: #1e293b; }
 .dark .bg-slate-900 { background-color: #111a2e; box-shadow: inset 0 0 0 1px #1e293b; }
 .dark .btn.bg-white { background-color: #fff; color: #0f172a; }
@@ -133,3 +137,132 @@
 .dark .feature-grid { background-color: #1e293b; }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 #root > main { flex: 1 0 auto; width: 100%; }
+
+/* ---------- Vibrant layer ----------
+   Brand gradient, a slowly drifting aurora behind every page, glassy cards, glowing buttons
+   and small entrance animations. Colours only; layout and behaviour are unchanged. */
+:root {
+  --g1: #7c3aed; --g2: #db2777; --g3: #f97316; --g4: #06b6d4;
+  --brand: linear-gradient(110deg, var(--g1) 0%, #c026d3 45%, var(--g2) 70%, var(--g3) 100%);
+  --brand-soft: linear-gradient(110deg, rgb(124 58 237 / 0.12), rgb(219 39 119 / 0.10), rgb(249 115 22 / 0.10));
+  --aurora-a: rgb(167 139 250 / 0.30); --aurora-b: rgb(244 114 182 / 0.22); --aurora-c: rgb(56 189 248 / 0.20); --aurora-d: rgb(251 146 60 / 0.16);
+  --grid-dot: rgb(124 58 237 / 0.07);
+  --card-glass: rgb(255 255 255 / 0.86);
+}
+.dark {
+  --aurora-a: rgb(124 58 237 / 0.30); --aurora-b: rgb(219 39 119 / 0.20); --aurora-c: rgb(6 182 212 / 0.16); --aurora-d: rgb(249 115 22 / 0.10);
+  --grid-dot: rgb(255 255 255 / 0.045);
+  --card-glass: rgb(20 16 38 / 0.82);
+}
+
+@keyframes aurora { 0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); } 50% { transform: translate3d(-4%, 3%, 0) rotate(8deg) scale(1.08); } 100% { transform: translate3d(3%, -2%, 0) rotate(-6deg) scale(1); } }
+@keyframes shine { to { background-position: 200% center; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(217 70 239 / 0.45); } 100% { box-shadow: 0 0 0 10px rgb(217 70 239 / 0); } }
+@keyframes hue { to { filter: hue-rotate(360deg); } }
+
+/* Aurora: soft colour blobs drifting behind the content, plus a faint dot grid. */
+body::before, body::after { content: ""; position: fixed; pointer-events: none; z-index: -1; }
+body::before {
+  inset: -20%;
+  background:
+    radial-gradient(38% 32% at 18% 12%, var(--aurora-a), transparent 70%),
+    radial-gradient(30% 28% at 85% 8%, var(--aurora-b), transparent 70%),
+    radial-gradient(34% 30% at 75% 70%, var(--aurora-c), transparent 70%),
+    radial-gradient(28% 26% at 10% 85%, var(--aurora-d), transparent 70%);
+  filter: blur(20px);
+  animation: aurora 26s ease-in-out infinite alternate;
+}
+body::after {
+  inset: 0;
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+#root { position: relative; isolation: isolate; }
+
+/* Each page eases in when it opens. */
+#root > main > :not(p) { animation: var(--animate-rise); }
+.stagger > * { animation: var(--animate-rise); }
+.stagger > :nth-child(2) { animation-delay: 70ms; } .stagger > :nth-child(3) { animation-delay: 140ms; }
+.stagger > :nth-child(4) { animation-delay: 210ms; } .stagger > :nth-child(5) { animation-delay: 280ms; } .stagger > :nth-child(6) { animation-delay: 350ms; }
+
+@utility text-gradient { background: var(--brand); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+@utility bg-brand { background-image: var(--brand); background-size: 200% auto; }
+
+@layer components {
+  .card-hover { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+  .card-hover:hover { transform: translateY(-3px); border-color: rgb(167 139 250 / 0.6); box-shadow: 0 18px 40px -18px rgb(124 58 237 / 0.35); }
+  .glow-ring { position: relative; }
+  .glow-ring::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: var(--brand); background-size: 200% auto; animation: shine 5s linear infinite;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+  .marquee { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+  .marquee:hover { animation-play-state: paused; }
+  .ic-violet { background: linear-gradient(135deg, #8b5cf6, #6d28d9) !important; }
+  .ic-pink { background: linear-gradient(135deg, #f472b6, #db2777) !important; }
+  .ic-orange { background: linear-gradient(135deg, #fb923c, #ea580c) !important; }
+  .ic-cyan { background: linear-gradient(135deg, #22d3ee, #0891b2) !important; }
+  .ic-emerald { background: linear-gradient(135deg, #34d399, #059669) !important; }
+  .ic-amber { background: linear-gradient(135deg, #fbbf24, #f59e0b) !important; }
+}
+
+/* Surfaces: glassy cards with a soft violet edge. */
+.card { background-color: var(--card-glass); border-color: rgb(139 92 246 / 0.14); }
+.dark .card { background-color: var(--card-glass); border-color: rgb(167 139 250 / 0.13); }
+.dark .bg-white { background-color: #15122a; }
+.dark .bg-white\/70, .dark .bg-white\/80 { background-color: rgb(30 24 56 / 0.72); }
+.dark .bg-slate-50, .dark table thead.bg-slate-50 { background-color: #110e22; }
+.dark .bg-slate-100 { background-color: #1f1a38; }
+.dark .bg-slate-200 { background-color: #2a2447; }
+.dark .border-slate-200, .dark .border-slate-100, .dark .border-slate-200\/80, .dark footer { border-color: rgb(167 139 250 / 0.12); }
+.dark .border-slate-300, .dark .btn-ghost, .dark .chip { border-color: rgb(167 139 250 / 0.22); }
+.dark .btn-ghost, .dark .chip { background-color: rgb(30 24 56 / 0.7); }
+.dark .btn-ghost:hover, .dark .chip:hover, .dark .hover\:bg-slate-50:hover, .dark .hover\:bg-slate-100:hover { background-color: #2a2447; }
+.dark .input { background-color: #100d20; border-color: rgb(167 139 250 / 0.2); }
+.dark .input:disabled, .dark .input.bg-slate-100 { background-color: #1f1a38; }
+.dark .ring-slate-200 { --tw-ring-color: rgb(167 139 250 / 0.14); }
+.dark .ring-slate-300 { --tw-ring-color: rgb(167 139 250 / 0.22); }
+.dark .bg-slate-900 { background-color: #120e24; box-shadow: inset 0 0 0 1px rgb(167 139 250 / 0.15); }
+.dark .feature-grid { background-color: rgb(167 139 250 / 0.12); }
+.dark .text-indigo-600, .dark .text-indigo-700 { color: #c4b5fd; }
+.dark .eyebrow { color: transparent; }
+.dark .bg-indigo-50, .dark .bg-indigo-50\/40 { background-color: rgb(139 92 246 / 0.14); }
+.dark .bg-indigo-100 { background-color: rgb(139 92 246 / 0.24); }
+
+/* Header: frosted glass with a thin animated gradient line under it. */
+header.sticky { border-bottom-color: transparent !important; }
+header.sticky::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--brand); background-size: 200% auto; opacity: 0.55; animation: shine 8s linear infinite; }
+
+/* Buttons: gradient that slides on hover, with a coloured glow. */
+.btn { background-image: var(--brand); background-size: 200% auto; background-position: 0% center; border: 0;
+  box-shadow: 0 8px 22px -10px rgb(192 38 211 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  transition: background-position 0.5s ease, transform 0.2s ease, box-shadow 0.2s ease; }
+.btn:not(:disabled):hover { background-position: 100% center; transform: translateY(-1px); box-shadow: 0 12px 28px -10px rgb(219 39 119 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.25); }
+.btn:not(:disabled):active { transform: translateY(0); }
+.btn.bg-white { background-image: none; box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.4); }
+.btn-ghost { transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s; }
+.btn-ghost:not(:disabled):hover { border-color: rgb(139 92 246 / 0.55); transform: translateY(-1px); }
+.chip { transition: all 0.2s ease; }
+.chip:hover { border-color: rgb(139 92 246 / 0.55); color: var(--color-indigo-700); }
+.chip-on { background-image: var(--brand-soft); border-color: var(--color-indigo-500); }
+.input:focus { border-color: #a855f7; box-shadow: 0 0 0 4px rgb(168 85 247 / 0.16); }
+
+/* Accent pieces. */
+.eyebrow { background: var(--brand); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; animation: shine 6s linear infinite; }
+.icon-box { background: var(--brand); color: #fff; box-shadow: 0 8px 18px -8px rgb(192 38 211 / 0.6); --tw-ring-color: transparent; }
+.dark .icon-box { background: var(--brand); color: #fff; }
+.bg-indigo-600, .bg-indigo-500 { background-image: var(--brand); background-size: 200% auto; }
+/* Score and progress bars: a steady violet -> pink fill. */
+.h-full.bg-indigo-500, .h-3.bg-indigo-500, .h-1\.5.bg-indigo-600 { background-image: linear-gradient(90deg, #8b5cf6, #d946ef, #ec4899); background-size: 100% 100%; }
+.text-center .eyebrow, .text-center > .eyebrow { margin-inline: auto; }
+.text-gradient-num { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--g1), var(--g2)); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+@media print { body::before, body::after, header.sticky::after { display: none; } }

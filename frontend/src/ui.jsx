@@ -4,12 +4,13 @@ import { Link } from 'react-router-dom'
 export function Logo({ to = '/', small = false }) {
   return (
     <Link to={to} className="flex items-center gap-2.5 font-display text-[15px] font-bold tracking-tight text-slate-900">
-      <svg width={small ? 26 : 30} height={small ? 26 : 30} viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="8" className="fill-indigo-600" />
+      <svg width={small ? 26 : 30} height={small ? 26 : 30} viewBox="0 0 32 32" aria-hidden="true" className="drop-shadow-[0_4px_10px_rgb(192_38_211/0.35)]">
+        <defs><linearGradient id="logo-g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stopColor="#7c3aed" /><stop offset="0.55" stopColor="#db2777" /><stop offset="1" stopColor="#f97316" /></linearGradient></defs>
+        <rect width="32" height="32" rx="8" fill="url(#logo-g)" />
         <path d="M9 11.5a3.5 3.5 0 0 1 3.5-3.5h7A3.5 3.5 0 0 1 23 11.5v5a3.5 3.5 0 0 1-3.5 3.5H15l-4 3.5V20.3A3.5 3.5 0 0 1 9 16.5z" fill="#fff" />
-        <path d="M13 13.8l2 2 4-4" fill="none" className="stroke-indigo-600" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M13 13.8l2 2 4-4" fill="none" stroke="#c026d3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span>Mock Interview <span className="text-indigo-600">Coach</span></span>
+      <span>Mock Interview <span className="text-gradient">Coach</span></span>
     </Link>
   )
 }

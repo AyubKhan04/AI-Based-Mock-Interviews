@@ -84,7 +84,7 @@ function Header() {
     setUser(await api('/me', { method: 'PUT', body: { mode } }))
     nav(mode === 'mock' ? '/mock' : '/practice')
   }
-  const link = ({ isActive }) => `relative rounded-md px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'text-slate-900 after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-indigo-600' : 'text-slate-500 hover:text-slate-900'}`
+  const link = ({ isActive }) => `relative rounded-md px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'text-slate-900 after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-brand' : 'text-slate-500 hover:text-slate-900'}`
   const initials = user.is_guest ? 'G' : user.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/75">
@@ -99,13 +99,13 @@ function Header() {
         <div className="ml-auto flex items-center gap-2">
           <div className="flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold" title="Switch any time">
             {['practice', 'mock'].map((m) => (
-              <button key={m} onClick={() => switchMode(m)} className={`rounded-md px-2.5 py-1 transition-colors ${user.mode === m ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>{m === 'mock' ? 'Mock' : 'Practice'}</button>
+              <button key={m} onClick={() => switchMode(m)} className={`rounded-md px-2.5 py-1 transition-colors ${user.mode === m ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>{m === 'mock' ? 'Mock' : 'Practice'}</button>
             ))}
           </div>
           <Link to="/perform" className="btn py-1.5"><Sparkles size={15} />Perform interview</Link>
           <div className="mx-1 h-6 w-px bg-slate-200" />
           <ThemeToggle />
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700" title={user.is_guest ? 'Guest' : user.name}>{initials}</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-white shadow-sm" title={user.is_guest ? 'Guest' : user.name}>{initials}</span>
           <button className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900" aria-label="Log out" title="Log out"
             onClick={() => { token.set(null); setUser(null); nav('/login') }}><LogOut size={17} /></button>
         </div>
