@@ -17,7 +17,8 @@ import Privacy from './pages/Privacy'
 import Feedback from './Feedback'
 import ThemeToggle from './Theme'
 import { Footer, Logo } from './ui'
-import { LogOut, RefreshCw, Sparkles } from 'lucide-react'
+import { jumpToTop, startSmoothScroll } from './motion'
+import { LogOut, RefreshCw, Coffee, CalendarCheck } from 'lucide-react'
 
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
@@ -97,7 +98,9 @@ function useTitle() {
   useEffect(() => {
     const t = TITLES['/' + pathname.split('/')[1]]
     document.title = t ? `${t} · Mock Interview Coach` : 'Mock Interview Coach · Free AI mock interviews with feedback'
+    jumpToTop()
   }, [pathname])
+  useEffect(() => { startSmoothScroll() }, [])
 }
 
 /** Shown while the free server wakes up after a quiet spell, so the wait feels expected. */
@@ -109,8 +112,7 @@ function WakingUp() {
   return (
     <div className="flex min-h-[80vh] flex-col items-center justify-center gap-5 p-8 text-center">
       <div className="relative h-16 w-16">
-        <span className="absolute inset-0 animate-ping rounded-2xl bg-brand opacity-30" />
-        <span className="relative flex h-16 w-16 animate-float items-center justify-center rounded-2xl bg-brand text-white shadow-lg"><Sparkles size={28} /></span>
+        <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-brand text-white"><Coffee size={28} /></span>
       </div>
       <div>
         <h1 className="text-xl font-bold">{secs < 4 ? 'Getting things ready…' : 'Waking up the practice server…'}</h1>
@@ -163,7 +165,7 @@ function Header() {
               <button key={m} onClick={() => switchMode(m)} className={`rounded-md px-2.5 py-1 transition-colors ${user.mode === m ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>{m === 'mock' ? 'Mock' : 'Practice'}</button>
             ))}
           </div>
-          <Link to="/perform" className="btn py-1.5"><Sparkles size={15} />Perform interview</Link>
+          <Link to="/perform" className="btn py-1.5"><CalendarCheck size={15} />Perform interview</Link>
           <div className="mx-1 h-6 w-px bg-slate-200" />
           <ThemeToggle />
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-white shadow-sm" title={user.is_guest ? 'Guest' : user.name}>{initials}</span>

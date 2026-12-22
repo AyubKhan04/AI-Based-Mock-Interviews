@@ -11,9 +11,13 @@ No account needed: choose **Try it now as a guest**. It runs on free hosting, so
 
 ![Landing page of the AI Mock Interview Coach](docs/screenshots/landing.png)
 
-| Scored feedback report | Coding round, running Python in the browser |
+| Scored feedback report | Coding round, with a Python editor in the browser |
 |---|---|
-| ![Feedback report with an overall score, sub-scores and ranked improvements](docs/screenshots/report.png) | ![Coding question with a working solution and a passing example](docs/screenshots/coding.png) |
+| ![Feedback report with an overall score, sub-scores and ranked improvements](docs/screenshots/report.png) | ![Coding question with the in-browser Python editor](docs/screenshots/coding.png) |
+
+| Light mode | Dark mode |
+|---|---|
+| ![Dashboard in light mode](docs/screenshots/dashboard.png) | ![Dashboard in dark mode](docs/screenshots/dashboard_dark.png) |
 
 ## What it does
 
@@ -53,12 +57,14 @@ flowchart LR
 
 | Layer | Tools |
 |---|---|
-| Frontend | React, Vite, Tailwind CSS, Pyodide, Web Speech API |
+| Frontend | React, Vite, Tailwind CSS, GSAP, Lenis, Pyodide, Web Speech API |
 | Backend | Python, FastAPI, SQLAlchemy, JWT and bcrypt |
 | AI | Google Gemini, with structured JSON output |
 | Data | Postgres (Neon) when hosted, SQLite locally |
 | Reports and email | fpdf2, openpyxl, Brevo |
 | Hosting and automation | Vercel, Render, GitHub Actions (tests on SQLite and Postgres, reminders) |
+
+**Design.** White with a light orange accent in light mode, and a soft charcoal with golden yellow in dark mode. Headings use Fraunces and text uses Geist (free Google Fonts). Motion is kept small: [Lenis](https://github.com/darkroomengineering/lenis) smooth scrolling (MIT), and [GSAP](https://gsap.com) SplitText and ScrollTrigger for the headline and scroll reveals (free under the GSAP Standard License). The headline animation is adapted from the SplitText component in [React Bits](https://github.com/DavidHDev/react-bits) (MIT + Commons Clause). Motion turns off when the system asks for reduced motion.
 
 ## Run it locally
 

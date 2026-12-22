@@ -75,7 +75,7 @@ function Modal({ title, onClose, children }) {
   }, [onClose])
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <div data-lenis-prevent role="dialog" aria-modal="true" aria-label={title} className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-start justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button className="text-xl leading-none text-slate-400 hover:text-slate-700" onClick={onClose} aria-label="Close">×</button>
@@ -170,7 +170,7 @@ function Achievements({ a, resume }) {
   return (
     <section className="stagger grid gap-4 md:grid-cols-[260px_1fr]">
       <div className="card card-hover flex items-center gap-4">
-        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${current ? 'ic-orange text-white shadow-[0_10px_24px_-10px_rgb(234_88_12/0.7)] animate-float' : 'bg-slate-100 text-slate-400'}`} aria-hidden="true"><Flame size={28} /></div>
+        <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${current ? 'ic-orange' : 'bg-slate-100 text-slate-400'}`} aria-hidden="true"><Flame size={28} /></div>
         <div>
           <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Daily streak</div>
           <div className="font-display text-2xl font-bold text-slate-900">{current} day{current === 1 ? '' : 's'}</div>

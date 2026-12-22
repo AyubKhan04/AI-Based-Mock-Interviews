@@ -12,7 +12,7 @@ export default function Feedback() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label="Send feedback"
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgb(192_38_211/0.7)] transition-transform hover:-translate-y-0.5 print:hidden">
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-lift transition-transform hover:-translate-y-0.5 print:hidden">
         <MessageSquareHeart size={17} />Feedback
       </button>
       {open && <FeedbackDialog onClose={() => setOpen(false)} />}

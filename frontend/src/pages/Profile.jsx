@@ -138,7 +138,7 @@ export function ResumeCard() {
       {user.resume ? (
         <div className="space-y-2">
           <p className="text-sm text-emerald-700">✓ Resume added ({user.resume.chars.toLocaleString()} characters).</p>
-          <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs text-slate-600">{user.resume.preview}…</pre>
+          <pre data-lenis-prevent className="max-h-32 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs text-slate-600">{user.resume.preview}…</pre>
         </div>
       ) : <p className="text-sm text-slate-500">No resume yet.</p>}
       <div className="flex flex-wrap items-center gap-2">

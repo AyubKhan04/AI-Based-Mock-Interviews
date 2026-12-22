@@ -32,7 +32,7 @@ def _wrap(name: str, body: str) -> str:
 
 
 def _link(iv: Interview, label: str = "Open your interview") -> str:
-    return f"<p><a href='{FRONTEND_URL}/interview/{iv.id}' style='background:#4f46e5;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none'>{label}</a></p>"
+    return f"<p><a href='{FRONTEND_URL}/interview/{iv.id}' style='background:#e2711f;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none'>{label}</a></p>"
 
 
 def send(iid: int, kind: str, order: int | None = None, force: bool = False) -> bool:
