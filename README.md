@@ -4,9 +4,13 @@ An AI interview coach that trains candidates for interviews in their own field. 
 
 **Built and run for $0.** Every service below has a free tier that needs no card.
 
-![Practice session](docs/screenshots/interview.png)
+![Landing page, light mode](docs/screenshots/landing.png)
 
-More screenshots: [Mock interview](docs/screenshots/mock_hub.png) · [Perform Mock Interview](docs/screenshots/perform_hub.png) · [Coding round](docs/screenshots/coding.png) · [Report](docs/screenshots/report.png) · [Progress](docs/screenshots/progress.png)
+| Light mode | Dark mode |
+| --- | --- |
+| ![Dashboard, light](docs/screenshots/dashboard.png) | ![Dashboard, dark](docs/screenshots/dashboard_dark.png) |
+
+More screenshots: [Landing in dark mode](docs/screenshots/landing_dark.png) · [Practice](docs/screenshots/practice.png) · [Practice session](docs/screenshots/interview.png) · [Mock interview](docs/screenshots/mock_hub.png) · [Perform Mock Interview](docs/screenshots/perform_hub.png) · [Coding round](docs/screenshots/coding.png) · [Report](docs/screenshots/report.png) · [Progress](docs/screenshots/progress.png)
 
 ## What works in v1
 
@@ -84,7 +88,9 @@ The app is **not affiliated with any company**. Company names only set the style
 
 ## Tech stack (all free)
 
-React + Vite + Tailwind · Pyodide · FastAPI · SQLAlchemy (SQLite locally, Neon Postgres when hosted) · Google Gemini free tier · fpdf2 and openpyxl · Gmail SMTP or Brevo for email · GitHub Actions for tests.
+React + Vite + Tailwind · GSAP and Lenis for motion · Pyodide · FastAPI · SQLAlchemy (SQLite locally, Neon Postgres when hosted) · Google Gemini free tier · fpdf2 and openpyxl · Gmail SMTP or Brevo for email · GitHub Actions for tests.
+
+**Design.** White with a light orange accent in light mode, and a soft charcoal with golden yellow in dark mode. Headings use Fraunces and text uses Geist (both free Google Fonts). Motion is kept small: [Lenis](https://github.com/darkroomengineering/lenis) smooth scrolling (MIT), and [GSAP](https://gsap.com) with SplitText and ScrollTrigger for the headline and scroll reveals (free under the GSAP Standard License). The headline animation is adapted from the SplitText component in [React Bits](https://github.com/DavidHDev/react-bits) (MIT + Commons Clause). Motion turns off when the system asks for reduced motion.
 
 ```
 backend/   FastAPI app (app/main.py), scoring, AI, PDF, email, tests
