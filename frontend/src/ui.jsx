@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-/** The brand mark: a speech bubble with a tick. Same drawing as public/favicon.svg. */
+/** The brand mark: a speech bubble with a tick. Same drawing as public/icon.svg (the tab icon, which follows the browser or device light/dark setting). */
 export function Logo({ to = '/', small = false }) {
   return (
     <Link to={to} className="flex items-center gap-2.5 font-display text-[17px] font-semibold tracking-tight text-slate-900">
